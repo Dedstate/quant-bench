@@ -73,7 +73,7 @@
       "text": "Salesforce. "
     },
     {
-      "text": "WikiText. Версия корпуса, использованная в эксперименте",
+      "text": "WikiText. Версия датасета, использованная в эксперименте",
       "url": "https://huggingface.co/datasets/Salesforce/wikitext/tree/b08601e04326c79dfdd32d625aee71d232d685c3"
     },
     {
@@ -85,7 +85,7 @@
       "text": "PyTorch 2.8.0. "
     },
     {
-      "text": "Масштабированное скалярное внимание и точность промежуточных вычислений",
+      "text": "Внимание на основе масштабированного скалярного произведения и точность промежуточных вычислений",
       "url": "https://github.com/pytorch/pytorch/blob/v2.8.0/torch/nn/functional.py"
     },
     {

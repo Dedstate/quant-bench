@@ -3,7 +3,7 @@
 #let muted = rgb("526174")
 #let sans(size,body,weight:600,fill:ink) = text(font:"Inter",size:size,weight:weight,fill:fill,body)
 #let paper(doc) = {
-  set document(title:"QuantBench. Потребление видеопамяти и перплексия Qwen2.5-1.5B", date:none)
+  set document(title:"QuantBench. Влияние квантования на потребление видеопамяти и перплексию Qwen2.5-1.5B", date:none)
   set page(paper:"a4",margin:(x:24mm,y:23mm),header-ascent:8mm,footer-descent:8mm,
     header:context {
       if counter(page).get().first()>1 {

@@ -15,7 +15,7 @@
     put(x,y,text(10.5pt,weight:600,fill:blue,id))
     put(x+17,y,box(text(10.5pt,weight:600,name)))
   }
-  #title(0,7,"A","Память на GPU, МиБ")
+  #title(0,7,"A","Потребление видеопамяти, МиБ")
   #bar(262,3,11,8,white,edge:.8pt+ink)
   #lab(278,7,"После загрузки")
   #bar(379,3,11,8,ink)
@@ -39,8 +39,8 @@
   }
   #axis(38,147,418)
   #bar(0,176,459,.5,rule)
-  #title(0,192,"B","Рост PPL относительно FP16, %")
-  #title(241,192,"C","Пик памяти и PPL")
+  #title(0,192,"B","Изменение PPL относительно FP16, %")
+  #title(241,192,"C","Видеопамять и перплексия")
   #lab(242,203,"PPL")
   #for j in range(5) {
     let y=310 - j*24
@@ -68,5 +68,5 @@
     bar(x,310,.6,3,ink)
     lab(x,320,t,a:if i==3 {right} else {center})
   }
-  #lab(364,337,"Пик, МиБ",a:center)
+  #lab(364,337,"Пиковая память, МиБ",a:center)
 ]
