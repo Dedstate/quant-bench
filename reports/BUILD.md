@@ -40,3 +40,5 @@ echo "$editor/.agents/skills"
 ```
 
 Укажите редактору путь к нужному SKILL.md или откройте его вручную. Вложенные инструкции находятся рядом. [Ревизии и хеши](../docs/third-party/writing-skills.json) и [лицензии](../docs/third-party) сохранены. Для сборки эти инструменты не требуются.
+
+Хеши в writing-skills.json относятся к архивной ревизии. Команда извлекает также исходные условия использования и политику конфиденциальности humanizer-ru. Ссылка `docs/privacy.html` в архивном документе ведёт к [странице исходного проекта](https://github.com/ilyautov/humanizer-ru/blob/8441bb18b185041df7c79d28384b78809d3727fe/docs/privacy.html).
