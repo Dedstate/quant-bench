@@ -1,49 +1,41 @@
-#import "palette.typ": ink, blue, rule
+// Local Russian adaptation of Arkheion 0.1.2 by Manuel Goulão.
+// See arkheion-LICENSE.txt and docs/publication-design.md.
+#import "palette.typ": ink, rule
 #import "data.typ": data
-#let muted = rgb("526174")
-#let sans(size,body,weight:600,fill:ink) = text(font:"Inter",size:size,weight:weight,fill:fill,body)
 #let paper(doc) = {
   set document(title:"QuantBench. Влияние квантования на потребление видеопамяти и перплексию Qwen2.5-1.5B", date:none)
-  set page(paper:"a4",margin:(x:24mm,y:23mm),header-ascent:8mm,footer-descent:8mm,
-    header:context {
-      if counter(page).get().first()>1 {
-        sans(8.5pt,fill:muted,[QuantBench #h(1fr) #text(weight:400)[Квантование Qwen2.5-1.5B]])
-        v(4pt)
-        line(length:100%,stroke:.5pt+rule)
-      }
-    },
-    footer:context {
-      line(length:100%,stroke:.5pt+rule)
-      v(4pt)
-      sans(8.5pt,fill:muted,weight:400,[QuantBench #h(1fr) #counter(page).display("1 / 1",both:true)])
-    })
-  set text(font:"STIX Two Text",lang:"ru",size:11pt,fill:ink,top-edge:"cap-height",bottom-edge:"baseline",hyphenate:true)
-  set par(justify:true,leading:6.773pt,spacing:11.773pt)
-  show math.equation: set text(font:"STIX Two Math")
+  set page(paper:"a4",margin:(left:28mm,right:28mm,top:25mm,bottom:30mm),numbering:"1",number-align:center)
+  set text(font:"Source Serif 4",lang:"ru",size:11.5pt,fill:ink,hyphenate:true,top-edge:"cap-height",bottom-edge:"baseline")
+  set par(justify:true,linebreaks:"optimized",leading:7.7pt,spacing:13.7pt,
+    justification-limits:(spacing:(min:85%,max:125%),tracking:(min:-0.01em,max:0.01em)))
+  show math.equation: set text(font:"STIX Two Math",weight:400)
   show math.equation.where(block:true): set math.equation(numbering:"(1)")
-  show raw: set text(font:"JetBrains Mono",size:8.7pt)
-  show link: set text(fill:blue)
+  show math.equation.where(block:true): set block(above:10pt,below:10pt)
+  show raw: set text(font:"Source Code Pro",size:10pt,hyphenate:false)
   set heading(numbering:"1.1")
   show heading: it => {
-    let sub=it.level==2
-    block(sticky:true,above:if sub {12pt} else {18pt},below:if sub {6pt} else {8pt})[
+    let sub = it.level == 2
+    block(sticky:true,above:if sub {16pt} else {22pt},below:if sub {8pt} else {10pt})[
       #set par(justify:false)
-      #sans(if sub {11.5pt} else {14pt},[
-        #if it.numbering!=none {text(fill:blue,counter(heading).display()) ; h(5pt)}
+      #text(size:if sub {12pt} else {14pt},weight:600)[
+        #if it.numbering != none {counter(heading).display(); h(.45em)}
         #it.body
-      ])
+      ]
     ]
   }
-  show figure.caption: set text(size:9.5pt,fill:muted)
-  show figure.caption: set par(leading:5.7pt,justify:false)
+  show figure.caption: it => block(width:100%)[
+    #set align(left)
+    #set text(size:10pt)
+    #set par(justify:false,leading:5pt)
+    #strong[#it.supplement #context it.counter.display(it.numbering).] #it.body
+  ]
   show figure.where(kind:table): set figure.caption(position:top)
-  set figure.caption(separator:[. ])
   set figure(gap:8pt)
   show figure: set block(above:12pt,below:12pt)
   doc
 }
 #let metrics(field,names) = {
-  set text(font:"Inter",size:10pt,number-width:"tabular",hyphenate:false)
+  set text(font:"Source Serif 4",size:10.5pt,number-width:"tabular",hyphenate:false)
   table(columns:(1fr,80pt,80pt,80pt),inset:(x:4pt,y:5.2pt),stroke:none,align:(left,right,right,right),
     table.hline(stroke:.85pt+ink),
     table.header([Показатель],..data.enumerate().map(((i,d))=>[ #text(weight:600,d.mode) ])),
@@ -52,13 +44,13 @@
     table.hline(stroke:.85pt+ink))
 }
 #let refs = json("references.json")
-#let cite(..nums) = box(text(fill:blue)[\[#nums.pos().map(n=>link(label("src"+str(n)),str(n))).join([, ])\]])
+#let cite(..nums) = box(text(fill:ink)[\[#nums.pos().map(n=>link(label("src"+str(n)),str(n))).join([, ])\]])
 #let sources() = {
-  set text(size:9.5pt)
-  set par(leading:5.7pt,justify:false)
+  set text(size:10.5pt)
+  set par(leading:6pt,justify:false)
   for (i,ref) in refs.enumerate() {
-    [#block(above:10pt,breakable:false)[#grid(columns:(22pt,1fr),
-      text(fill:blue,[\[#(i+1)\]]),[
+    [#block(above:6pt,breakable:false)[#grid(columns:(22pt,1fr),
+      text(fill:ink,[\[#(i+1)\]]),[
         #for item in ref {
           if "url" in item {link(item.url,item.text)} else {item.text}
         }
@@ -68,25 +60,33 @@
 }
 
 
-#let section-break() = pagebreak(weak:true)
-#let term(body) = sans(10pt,body)
+
+// Arkheion 0.1.2 title rules, centered title and inset abstract,
+// adapted to the existing QuantBench frontmatter interface.
+#let section-break() = none
+#let term(body) = text(weight:600,body)
 #let front(title,subtitle,summary,keywords) = [
-#sans(10pt,fill:blue,[QUANTBENCH #h(1fr) #text(weight:400)[Научно-технический отчёт]])
-#v(6pt)
-#line(length:100%,stroke:0.5pt+rule)
-#v(10pt)
-#block[
-  #set par(leading:10pt,justify:false)
-  #sans(24pt,title)
+  #line(length:100%,stroke:2pt+ink)
+  #pad(top:4pt,bottom:4pt,align(center)[
+    #set par(justify:false)
+    #block(text(weight:600,size:21pt,hyphenate:false,title))
+  ])
+  #line(length:100%,stroke:2pt+ink)
+  #v(8pt)
+  #align(center,text(size:11.5pt,hyphenate:false,subtitle))
+  #pad(x:1.6em,top:1em,bottom:.4em)[
+    #align(center,text(weight:600,size:11.5pt)[Аннотация])
+    #v(6pt)
+    #set text(size:11pt)
+    #set par(justify:true,linebreaks:"optimized",leading:7pt)
+    #summary
+  ]
+  #align(left)[
+    #set par(justify:false)
+    #text(size:10.5pt,keywords)
+  ]
 ]
-#v(2pt)
-#sans(12pt,weight:400,fill:muted,subtitle)
-#v(4pt)
-#block(width:100%,fill:rgb("f2f5f8"),inset:(x:13pt,y:12pt))[
-  #set text(size:10.5pt)
-  #set par(leading:6.25pt)
-  #sans(10pt,fill:blue,[Аннотация]) #h(3pt) #summary
+#let entry(name,body) = block(above:12pt)[
+  #block(sticky:true,below:4pt,text(weight:600,name))
+  #body
 ]
-#text(size:9.5pt,fill:muted,keywords)
-]
-#let entry(name,body) = block(above:13pt)[#sans(10pt,fill:blue,name) #v(5pt) #body]
