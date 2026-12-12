@@ -1,4 +1,5 @@
-#import "chart.typ": ink, blue, rule, data, mark
+#import "palette.typ": ink, blue, rule
+#import "data.typ": data
 #let muted = rgb("526174")
 #let sans(size,body,weight:600,fill:ink) = text(font:"Inter",size:size,weight:weight,fill:fill,body)
 #let paper(doc) = {
@@ -65,3 +66,27 @@
     #label("src"+str(i+1))]
   }
 }
+
+
+#let section-break() = pagebreak(weak:true)
+#let term(body) = sans(10pt,body)
+#let front(title,subtitle,summary,keywords) = [
+#sans(10pt,fill:blue,[QUANTBENCH #h(1fr) #text(weight:400)[Научно-технический отчёт]])
+#v(6pt)
+#line(length:100%,stroke:0.5pt+rule)
+#v(10pt)
+#block[
+  #set par(leading:10pt,justify:false)
+  #sans(24pt,title)
+]
+#v(2pt)
+#sans(12pt,weight:400,fill:muted,subtitle)
+#v(4pt)
+#block(width:100%,fill:rgb("f2f5f8"),inset:(x:13pt,y:12pt))[
+  #set text(size:10.5pt)
+  #set par(leading:6.25pt)
+  #sans(10pt,fill:blue,[Аннотация]) #h(3pt) #summary
+]
+#text(size:9.5pt,fill:muted,keywords)
+]
+#let entry(name,body) = block(above:13pt)[#sans(10pt,fill:blue,name) #v(5pt) #body]
