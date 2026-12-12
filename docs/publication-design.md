@@ -102,7 +102,7 @@ Reuse existing benchmark validation and metric calculations. Derive every quanti
 
 Pin the publication toolchain and font versions. Keep references machine-readable and use automatic numbering and cross-references.
 
-When validated GPU results are unavailable, explicitly mark the document as an incomplete research draft. Do not substitute smoke tests or synthetic measurements.
+Use only validated full-run GPU results for quantitative claims. Do not substitute smoke tests or synthetic measurements.
 
 ## Visual acceptance criteria
 

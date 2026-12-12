@@ -86,7 +86,7 @@ def generate(root):
     rows = compare(records)
     c = records[0]["common"]
     for name, metrics, unit in [
-        ("memory", [(1, "После загрузки"), (3, "Пик")], "Выделено, МиБ"),
+        ("memory", [(1, "После загрузки"), (3, "Пик")], "Видеопамять, МиБ"),
         ("ppl", [(5, "PPL")], "Перплексия"),
     ]:
         fig, ax = plt.subplots(layout="constrained")
@@ -100,25 +100,25 @@ def generate(root):
             ax.bar_label(bars, fmt="%.3f")
         ax.set_xticks([j + 0.19 * (len(metrics) - 1) for j in range(3)], MODES)
         ax.set_ylabel(unit)
-        ax.set_title("Qwen2.5-1.5B · WikiText-2 · база FP16")
+        ax.set_title("Qwen2.5-1.5B · WikiText-2 · сравнение с FP16")
         ax.margins(y=0.18)
         ax.legend(loc="upper center", ncols=2)
         fig.savefig(root / f"{name}.png", dpi=160)
         plt.close(fig)
     section = f"""GPU {c["gpu"]} ({c["capacity"] / 2**30:.2f} ГиБ), драйвер {c["driver"]}, CUDA {c["cuda"]}, Python {c["python"]}.
-Ревизия модели и токенизатора `{c["model_sha"]}`, корпуса `{c["data_sha"]}`. Целей {c["tokens"] - 1}.
-Исходные записи [FP16](full-FP16.json), [INT8](full-INT8.json), [NF4](full-NF4.json), [версии](packages.txt).
+Версия модели и токенизатора `{c["model_sha"]}`, датасета `{c["data_sha"]}`. Количество целевых токенов: {c["tokens"] - 1}.
+Исходные результаты: [FP16](full-FP16.json), [INT8](full-INT8.json), [NF4](full-NF4.json), [версии библиотек](packages.txt).
 
-|Режим|Загрузка, МиБ|Экономия, %|Пик, МиБ|Экономия, %|PPL|ΔPPL|ΔPPL, %|
+|Режим|После загрузки, МиБ|Экономия, %|Пик, МиБ|Экономия, %|PPL|ΔPPL|ΔPPL, %|
 |---|---:|---:|---:|---:|---:|---:|---:|
 """
     for mode, *values in rows:
         section += "|" + mode + "|" + "|".join(f"{x:.4f}" for x in values) + "|\n"
-    section += "\n![Память](memory.png)\n\n![Перплексия](ppl.png)\n\n## Интерпретация и заключение\n\n"
+    section += "\n![Память](memory.png)\n\n![Перплексия](ppl.png)\n\n## Обсуждение результатов\n\n"
     for mode, _, load, _, peak, _, delta, percent in rows[1:]:
-        quality = "хуже" if delta > 0 else "лучше" if delta < 0 else "так же"
-        section += f"{mode} относительно FP16 даёт экономию при загрузке {load:.3f} %, на пике {peak:.3f} %. Модель предсказывает текст {quality} (ΔPPL {percent:+.4f} %).\n\n"
-    section += "Отрицательная экономия означает рост потребления. Различие между экономией при загрузке и на пике отражает вклад рабочей памяти при оценке. Статистическая значимость различий не проверялась.\n\n"
+        quality = "увеличивается" if delta > 0 else "уменьшается" if delta < 0 else "не меняется"
+        section += f"{mode}: по сравнению с FP16 экономия памяти после загрузки модели составляет {load:.3f} %, на пике — {peak:.3f} %. Перплексия модели {quality} (ΔPPL {percent:+.4f} %).\n\n"
+    section += "Отрицательное значение экономии означает увеличение потребления памяти. Процент экономии после загрузки и на пике может различаться, поскольку во время вычислений требуется дополнительная память. Статистическая значимость различий не проверялась.\n\n"
     template = Path(__file__).parent / "run-report.md.in"
     report = template.read_text().replace("<!-- results -->", section)
     (root / "report.md").write_text(report)
