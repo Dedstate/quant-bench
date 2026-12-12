@@ -19,6 +19,8 @@ class HarnessTests(unittest.TestCase):
         skills = list((ROOT / '.agents/skills').glob('*/SKILL.md'))
         self.assertTrue(EXPECTED.issubset({p.parent.name for p in skills}))
         for path in skills:
+            if path.parent.name not in EXPECTED:
+                continue  # Third-party files checked against upstream hashes.
             with self.subTest(path=path):
                 text = path.read_text(encoding='utf-8')
                 match = re.fullmatch(r'---\nname: ([a-z0-9-]+)\ndescription: ([^\n]+)\n---\n(.+)', text, re.S)
@@ -39,7 +41,7 @@ class HarnessTests(unittest.TestCase):
         self.assertIn('STATUS.md', text)
 
     def test_relative_markdown_links(self):
-        docs = [*ROOT.glob('*.md'), *ROOT.glob('docs/**/*.md'), *ROOT.glob('.agents/skills/**/SKILL.md')]
+        docs = [*ROOT.glob('*.md'), *(p for p in ROOT.glob('docs/**/*.md') if 'third-party' not in p.parts), *(ROOT / '.agents/skills' / name / 'SKILL.md' for name in EXPECTED)]
         for path in docs:
             for dest in re.findall(r'\]\(([^)]+)\)', path.read_text(encoding='utf-8')):
                 if '://' in dest or dest.startswith('#'):
