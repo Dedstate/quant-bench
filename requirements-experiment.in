@@ -1,0 +1,8 @@
+# Direct dependency candidates, NOT a resolved environment.
+# Install a compatible PyTorch build separately for the target runtime.
+# Resolve and record exact versions after the real integration smoke test.
+transformers
+accelerate
+bitsandbytes
+datasets
+matplotlib

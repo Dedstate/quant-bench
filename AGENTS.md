@@ -1,0 +1,24 @@
+# Repository guidance
+
+This is an academic inference-only comparison of FP16/BF16, LLM.int8() and NF4. [GOALS.md](GOALS.md) owns the research contract; [STATUS.md](STATUS.md) records durable progress and blockers. Consult them when starting or resuming substantive project work, not for unrelated small edits.
+
+## Context routing
+
+Use the relevant repository skill when working on the corresponding workflow. If native skill discovery is unavailable, read its SKILL.md directly from the selected checkout; do not load unrelated skills.
+
+| Task | Skill |
+| --- | --- |
+| Model loading, quantization or GPU compatibility | [quantization-setup](.agents/skills/quantization-setup/SKILL.md) |
+| Perplexity implementation or correctness review | [perplexity-evaluation](.agents/skills/perplexity-evaluation/SKILL.md) |
+| VRAM instrumentation or comparison | [gpu-memory-benchmark](.agents/skills/gpu-memory-benchmark/SKILL.md) |
+| Results aggregation, report or defense claims | [research-evidence](.agents/skills/research-evidence/SKILL.md) |
+
+Use [docs/sources.md](docs/sources.md) for primary references and [docs/environment.md](docs/environment.md) for setup or GPU blockers. No need to read them for every edit.
+
+## Working agreements
+
+- Keep implementation small and understandable; no training, offloading or paid compute. Prefer existing code over duplicate notebook implementations.
+- Real measurements, smoke runs and theoretical estimates are distinct. Never synthesize missing evidence or combine incompatible runs.
+- Local tests and disposable fixtures may be run and repaired without further approval. Verify changed behavior; do not claim tests or experiments passed without execution.
+- Preserve raw experiment evidence, document exact reproduction commands and update STATUS.md after material progress or blockers. Do not copy entire session histories.
+- Starter checks (no external dependencies): `python -m unittest discover -s tests -v`. Use `python scripts/preflight.py` when diagnosing execution capability. Add project-specific checks and document them in README as implementation evolves.
