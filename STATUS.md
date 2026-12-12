@@ -7,6 +7,10 @@
 - В первом запуске wsqhn1_4 на версии 659d2d9 прогрев FP16 завершился ошибкой. В [новой диагностике](results/colab-iqkkvjv3/results/smoke-FP16.json) на том же окне SDPA дал конечный результат, а отдельный eager_probe воспроизвёл NaN при 511 целях из 511. Первый замеченный неконечный выход при повторе — model.layers.0.self_attn.o_proj. Это не устанавливает точную операцию возникновения NaN. Диагностический повтор выполнен после измерения пика и исключён из сравнения.
 - Для повторного запуска см. [README](README.md#google-colab). Для пересборки отчёта запустите python report.py на копии каталога results/colab-iqkkvjv3/results. Формат сдачи и принятие отчёта преподавателем не подтверждены.
 
-## Publication preparation
+## Рукопись QuantBench
 
-- The [Publication Design Specification](docs/publication-design.md) is now recorded in the repository and routed from AGENTS.md. It defines the requested Typst layout, typography, figure/table design and visual acceptance checks. This is a specification only: the final Russian manuscript, Typst implementation and rendered PDF have not been completed or visually verified by this change.
+[Русскоязычная рукопись](publication/manuscript.md) завершена. В publication/figures сохранены точные копии двух графиков полного запуска. Для проверки чисел использованы три записи full, расчёт PPL из сумм NLL и проверка покрытия 299 077 целей. Сопоставлены абсолютные и относительные разности, отдельно разобрана диагностика eager. Сведения о методах сверены с реализациями библиотек и материалами авторов. Прямой доступ к PDF arXiv вернул HTTP 403. Эксперимент и его артефакты сохранены без изменений.
+
+## Публикация QuantBench
+
+[Итоговый отчёт](publication/QuantBench.pdf) подготовлен в Typst. [Сборка и проверка](publication/BUILD.md) выполняются без GPU. Обе таблицы и три панели рисунка построены по полным проходам iqkkvjv3. Проверены покрытие 299 077 целей, численные сопоставления в PDF, шрифты и ссылки. Просмотрены все семь страниц A4 и рисунок в оттенках серого. Автор и организация не указаны. Экспериментальные данные не изменялись.
