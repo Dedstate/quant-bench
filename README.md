@@ -1,6 +1,12 @@
 # Квантование Qwen2.5-1.5B
 
-Сравнение FP16, LLM.int8() и NF4 на полном WikiText-2 test. [Состояние и блокеры](STATUS.md) · [методика и черновик отчёта](REPORT.md) · [критерии](GOALS.md) · [источники](docs/sources.md).
+Сравнение FP16, LLM.int8() и NF4 на полном WikiText-2 test. [Состояние и блокеры](STATUS.md) · [методика и шаблон отчёта](REPORT.md) · [критерии](GOALS.md) · [источники](docs/sources.md).
+
+## Результаты на Tesla T4
+
+[Отчёт и графики](results/colab-iqkkvjv3/results/report.md) · [Исходные артефакты и журналы](results/colab-iqkkvjv3) · [ZIP из Colab](results/colab-iqkkvjv3/quant-bench-iqkkvjv3-results.zip)
+
+На полном WikiText-2 test (299 077 целей) PPL составила 9,8550 для FP16, 9,9185 для INT8 и 10,5320 для NF4. Относительно FP16 пиковая выделенная память PyTorch снизилась на 33,32 % для INT8 и на 48,33 % для NF4. Подробности проверки приведены в [STATUS.md](STATUS.md).
 
 ## Google Colab
 

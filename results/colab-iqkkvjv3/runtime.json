@@ -1,0 +1,35 @@
+{
+  "python": "3.13.18",
+  "platform": "Linux",
+  "architecture": "x86_64",
+  "disk_free_bytes": 120837472256,
+  "packages": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.1",
+    "accelerate": "1.16.0",
+    "bitsandbytes": null,
+    "datasets": "5.0.1",
+    "matplotlib": "3.10.0"
+  },
+  "nvidia_smi": {
+    "returncode": 0,
+    "stdout": "0, Tesla T4, 15360, 580.82.07",
+    "stderr": ""
+  },
+  "torch_probe": {
+    "cuda_available": true,
+    "torch_version": "2.14.1+cu130",
+    "cuda_build": "13.0",
+    "devices": [
+      {
+        "name": "Tesla T4",
+        "capability": [
+          7,
+          5
+        ],
+        "total_memory_bytes": 15637086208
+      }
+    ]
+  },
+  "limitations": "CUDA visibility only; quantization kernels, network and model fit not tested."
+}

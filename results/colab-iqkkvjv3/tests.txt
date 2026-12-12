@@ -1,0 +1,21 @@
+test_configs (test_bench.BenchTests.test_configs) ... ok
+test_coverage (test_bench.BenchTests.test_coverage) ... ok
+test_failure_diagnostics (test_bench.BenchTests.test_failure_diagnostics) ... ok
+test_fp16_attention_overflow (test_bench.BenchTests.test_fp16_attention_overflow) ... ok
+test_render (test_bench.BenchTests.test_render) ... ok
+test_tiny_qwen (test_bench.BenchTests.test_tiny_qwen) ... ok
+test_validity (test_bench.BenchTests.test_validity) ... ok
+test_fallback_routes (test_harness.HarnessTests.test_fallback_routes) ... ok
+test_relative_markdown_links (test_harness.HarnessTests.test_relative_markdown_links) ... ok
+test_required_context (test_harness.HarnessTests.test_required_context) ... ok
+test_skill_layout_and_metadata (test_harness.HarnessTests.test_skill_layout_and_metadata) ... ok
+test_exit_codes_and_json (test_preflight.PreflightTests.test_exit_codes_and_json) ... ok
+test_missing_command (test_preflight.PreflightTests.test_missing_command) ... ok
+test_missing_torch (test_preflight.PreflightTests.test_missing_torch) ... ok
+test_torch_probe_invalid_output (test_preflight.PreflightTests.test_torch_probe_invalid_output) ... ok
+test_torch_probe_success (test_preflight.PreflightTests.test_torch_probe_success) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 6.883s
+
+OK
