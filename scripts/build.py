@@ -8,12 +8,14 @@ import sys
 from zipfile import ZipFile
 import typst
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
-from report import compare, MODES
-from bench import windows
+ROOT = Path(__file__).resolve().parents[1]
+REPORTS = ROOT / "reports"
+PAPER = REPORTS / "paper"
+sys.path.insert(0, str(ROOT))
+from src.report import compare, MODES
+from src.bench import windows
 
-run = HERE.parent / Path("results/colab-iqkkvjv3/results")
+run = ROOT / "data/raw/colab-iqkkvjv3/results"
 
 
 def read(name):
@@ -112,13 +114,13 @@ def facts(metrics, raw, n):
 
 def validate():
     verify_archive()
-    for line in (HERE / "fonts/SHA256SUMS").read_text().splitlines():
+    for line in (PAPER / "fonts/SHA256SUMS").read_text().splitlines():
         digest, name = line.split()
-        require(sha(HERE / "fonts" / name) == digest, name)
+        require(sha(PAPER / "fonts" / name) == digest, name)
     raw = [read(f"full-{mode}.json") for mode in MODES]
     rows = compare(raw)
     common = raw[0]["common"]
-    require(common["code"] == sha(HERE.parent / "bench.py"), "Code mismatch")
+    require(common["code"] == sha(ROOT / "src/bench.py"), "Code mismatch")
     require(read("manifest.json").items() <= common.items(), "Manifest mismatch")
     require(
         common["software"] == (run / "packages.txt").read_text().splitlines(),
@@ -155,16 +157,19 @@ def validate():
 
 def artifacts():
     for ext in ("pdf", "svg", "png"):
-        yield HERE / Path(f"figures/quantbench.{ext}"), compile_doc("artwork.typ", ext)
-    yield HERE / "QuantBench.pdf", compile_doc("main.typ", "pdf")
+        yield (
+            REPORTS / Path(f"figures/quantbench.{ext}"),
+            compile_doc("artwork.typ", ext),
+        )
+    yield REPORTS / "QuantBench.pdf", compile_doc("main.typ", "pdf")
 
 
 def compile_doc(src, fmt):
     output, warnings = typst.compile_with_warnings(
-        str(HERE / src),
-        root=str(HERE),
+        str(PAPER / src),
+        root=str(PAPER),
         format=fmt,
-        font_paths=[str(HERE / "fonts")],
+        font_paths=[str(PAPER / "fonts")],
         ignore_system_fonts=True,
         ppi=360,
     )
@@ -174,9 +179,9 @@ def compile_doc(src, fmt):
 
 
 if __name__ == "__main__":
-    (HERE / "metrics.json").write_text(
+    (PAPER / "metrics.json").write_text(
         json.dumps(validate(), ensure_ascii=False, indent=2) + "\n"
     )
-    (HERE / "figures").mkdir(exist_ok=True)
+    (REPORTS / "figures").mkdir(exist_ok=True)
     for target, output in list(artifacts()):
         target.write_bytes(output)
