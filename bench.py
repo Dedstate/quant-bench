@@ -27,7 +27,9 @@ PROTOCOL = {
     "cache": False,
     "warmup": 1,
     "dtype": "float16",
-    "attention": "eager",
+    "attention": "sdpa",
+    "sdpa_backend": "math",
+    "fp16_reduced_precision_reduction": False,
     "loss": "FP32 CE sum",
     "memory": "torch.cuda allocated bytes",
     "seed": 0,
@@ -46,23 +48,96 @@ def windows(n, context=CONTEXT, stride=STRIDE):
         first = stop
 
 
-def evaluate(model, ids):
+def trace_failure(model, x):
+    """Replay only the failed window, outside any publishable measurement."""
     import torch
 
+    handles = []
+
+    def check(name):
+        def hook(module, inputs, output):
+            tensor = output[0] if isinstance(output, tuple) else output
+            if isinstance(tensor, torch.Tensor) and not torch.isfinite(tensor).all():
+                raise FloatingPointError(f"{name} ({tensor.dtype})")
+
+        return hook
+
+    try:
+        for name, module in model.named_modules():
+            if name:
+                handles.append(module.register_forward_hook(check(name)))
+        model(x[None], use_cache=False)
+        return "all module outputs finite on replay"
+    except FloatingPointError as exc:
+        return f"first nonfinite module output: {exc}"
+    except (RuntimeError, ValueError, TypeError) as exc:
+        return f"replay failed: {exc}"
+    finally:
+        for handle in handles:
+            handle.remove()
+
+
+def evaluate(model, ids, *, phase="evaluation", diagnostic=None):
+    import torch
+    from torch.nn.attention import SDPBackend, sdpa_kernel
+
     total = count = 0
-    with torch.inference_mode():
-        for start, first, stop in windows(len(ids)):
+    # Math SDPA keeps QK and softmax intermediates in FP32 for FP16 inputs.
+    with torch.inference_mode(), sdpa_kernel(SDPBackend.MATH):
+        for index, (start, first, stop) in enumerate(windows(len(ids))):
             x = ids[start:stop].to(model.device)
             logits = model(x[None], use_cache=False).logits[0, first - start - 1 : -1]
             targets = x[first - start :]
-            total += torch.nn.functional.cross_entropy(
+            if (
+                first != count + 1
+                or len(logits) != len(targets)
+                or len(targets) != stop - first
+            ):
+                raise ValueError(
+                    f"{phase} coverage window={index} first={first} expected_first={count + 1} logits={len(logits)} targets={len(targets)} expected={stop - first}"
+                )
+            loss = torch.nn.functional.cross_entropy(
                 logits.float(), targets, reduction="sum"
             ).item()
+            if not math.isfinite(loss):
+                info = {
+                    "phase": phase,
+                    "window": index,
+                    "start": start,
+                    "stop": stop,
+                    "first_target": first,
+                    "targets": len(targets),
+                    "scored_before": count,
+                    "expected_total": len(ids) - 1,
+                    "nll": str(loss),
+                    "dtype": str(logits.dtype),
+                    "nan_logits": int(logits.isnan().sum()),
+                    "inf_logits": int(logits.isinf().sum()),
+                }
+                if diagnostic is not None:
+                    diagnostic["numerical_error"] = info
+                del logits
+                info["replay"] = trace_failure(model, x)
+                raise FloatingPointError(f"Nonfinite NLL: {info}")
+            total += loss
             count += targets.numel()
             del logits, targets, x
-    if count != len(ids) - 1 or not math.isfinite(total):
-        raise ValueError("Invalid NLL or coverage")
+    if count != len(ids) - 1:
+        raise ValueError(f"{phase} coverage scored={count} expected={len(ids) - 1}")
     return {"nll": total, "targets": count, "ppl": math.exp(total / count)}
+
+
+def probe_eager(model, ids):
+    """Isolate the old backend on the same weights after FP16 smoke metrics."""
+    probe = {}
+    try:
+        model.set_attn_implementation("eager")
+        probe.update(evaluate(model, ids, phase="eager_probe", diagnostic=probe))
+    except FloatingPointError:
+        pass
+    finally:
+        model.set_attn_implementation("sdpa")
+    return probe
 
 
 def configuration(mode):
@@ -144,6 +219,8 @@ def measure(record):
 
     common = record["common"]
     mode = record["mode"]
+    torch.backends.cuda.matmul.allow_fp16_reduced_precision_reduction = False
+    torch.backends.cuda.allow_fp16_bf16_reduction_math_sdp(False)
     torch.manual_seed(0)
     gpu = torch.cuda.get_device_properties(0)
     common.update(
@@ -179,18 +256,23 @@ def measure(record):
         revision=common["model_sha"],
         device_map={"": 0},
         dtype=torch.float16,
-        attn_implementation="eager",
+        attn_implementation=PROTOCOL["attention"],
         **options,
     ).eval()
     torch.cuda.synchronize()
     record["loaded"] = torch.cuda.memory_allocated(0)
-    evaluate(model, ids[:CONTEXT])
+    if model.config._attn_implementation != PROTOCOL["attention"]:
+        raise RuntimeError("Unexpected attention implementation")
+    record["warmup"] = evaluate(model, ids[:CONTEXT], phase="warmup", diagnostic=record)
     record["verified"] = verify(model, mode)
     torch.cuda.synchronize()
     torch.cuda.reset_peak_memory_stats(0)
-    record.update(evaluate(model, ids))
+    record.update(evaluate(model, ids, diagnostic=record))
     torch.cuda.synchronize()
     record["peak"] = torch.cuda.max_memory_allocated(0)
+    if common["stage"] == "smoke" and mode == "FP16":
+        record["eager_probe"] = probe_eager(model, ids[:CONTEXT])
+        print("FP16 backend check", record["warmup"], record["eager_probe"], flush=True)
     record["status"] = "ok"
 
 

@@ -155,3 +155,85 @@ class BenchTests(unittest.TestCase):
         self.assertIsNone(configuration("FP16"))
         self.assertTrue(configuration("INT8").load_in_8bit)
         self.assertEqual(configuration("NF4").bnb_4bit_quant_type, "nf4")
+
+    @unittest.skipUnless(
+        importlib.util.find_spec("transformers") and importlib.util.find_spec("torch"),
+        "requires experiment dependencies",
+    )
+    def test_fp16_attention_overflow(self):
+        import torch
+        from transformers import Qwen2Config, Qwen2ForCausalLM
+
+        from bench import probe_eager
+
+        torch.set_num_threads(1)
+        torch.manual_seed(7)
+        model = (
+            Qwen2ForCausalLM(
+                Qwen2Config(
+                    vocab_size=17,
+                    hidden_size=16,
+                    num_attention_heads=2,
+                    num_key_value_heads=1,
+                    num_hidden_layers=1,
+                    intermediate_size=32,
+                    attn_implementation=PROTOCOL["attention"],
+                )
+            )
+            .eval()
+            .half()
+        )
+        # At equal positions QK is about 8*100**2, above FP16 max before scaling.
+        attn = model.model.layers[0].self_attn
+        with torch.no_grad():
+            attn.q_proj.bias.fill_(100)
+            attn.k_proj.bias.fill_(100)
+        ids = torch.randint(0, 17, (512,))
+        stable = evaluate(model, ids)
+        self.assertTrue(math.isfinite(stable["ppl"]))
+        self.assertEqual(stable["targets"], 511)
+        error = probe_eager(model, ids)["numerical_error"]
+        self.assertGreater(error["nan_logits"] + error["inf_logits"], 0)
+        self.assertEqual(error["targets"], 511)
+        self.assertIn("self_attn", error["replay"])
+        self.assertEqual(model.config._attn_implementation, "sdpa")
+        self.assertEqual(stable, evaluate(model, ids))
+
+    @unittest.skipUnless(importlib.util.find_spec("torch"), "requires torch")
+    def test_failure_diagnostics(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        import torch
+
+        class BadModel(torch.nn.Module):
+            device = "cpu"
+
+            def forward(self, x, use_cache):
+                scores = torch.zeros((*x.shape, 2))
+                if x[0, -1]:
+                    scores[0, -2, 0] = float("inf")
+                return SimpleNamespace(logits=scores)
+
+        ids = torch.zeros(513, dtype=torch.long)
+        ids[-1] = 1
+        record = {}
+        with self.assertRaisesRegex(FloatingPointError, "Nonfinite NLL"):
+            evaluate(BadModel(), ids, diagnostic=record)
+        error = record["numerical_error"]
+        self.assertEqual(
+            (
+                error["window"],
+                error["start"],
+                error["stop"],
+                error["scored_before"],
+                error["inf_logits"],
+            ),
+            (1, 256, 513, 511, 1),
+        )
+        json.dumps(record, allow_nan=False)
+        with (
+            patch("bench.windows", return_value=[(0, 1, 512)]),
+            self.assertRaisesRegex(ValueError, "coverage scored=511 expected=512"),
+        ):
+            evaluate(BadModel(), ids)
