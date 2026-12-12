@@ -1,14 +1,9 @@
-# Project status
+# Состояние на 12.12.2026
 
-Last material update: 2026-12-12 — starter harness prepared.
+Реализованы [запуск](bench.py), [сравнение и генерация отчёта](report.py), [тесты](tests/test_bench.py). [Русский отчёт](REPORT.md) пока содержит только постановку, методику, ограничения и источники.
 
-- Research scope: specified in [GOALS.md](GOALS.md).
-- Starter diagnostics and harness checks: present. See [docs/verification.md](docs/verification.md) for the recorded starter audit.
-- Experiment implementation: not started.
-- GPU environment: not yet verified in the target Codex Cloud account or GPU runtime.
-- Experimental results and report: not produced.
-- Course-specific report template and individual defense date: unknown.
+- CPU Linux, Python 3.12.14, torch 2.8.0+cpu. [Версии](evidence/cpu.txt), pip check без конфликтов. [14 тестов прошли](evidence/tests.txt). Случайная мини-модель и временные записи для графиков не являются экспериментальными результатами.
+- [Исходная среда](evidence/cloud.json) и [изолированная CPU-среда](evidence/cpu.json). В обеих python scripts/preflight.py --require-cuda завершился с кодом 2. Нет /dev/nvidia* и nvidia-smi. Прокси вернул HTTP 403 для API модели и корпуса на huggingface.co. Веса и корпус не получены.
+- GPU-стек, загрузка реальной модели, проверка размещения, квантованные ядра, smoke и три полных прогона остаются непроверенными. Нет экспериментальных PPL, VRAM, таблицы и рисунков. Шаблон курса и персональная дата защиты неизвестны.
 
-Next substantive task: implement and verify the research contract; run the experiment if supported, otherwise prepare the documented GPU handoff.
-
-Maintain this file as a concise snapshot: changed state, evidence paths/commands, current blockers and next action. Replace stale status rather than accumulating conversation logs.
+Следующий шаг — выполнить [команды GPU](README.md) в среде с доступом к Hugging Face, сохранить results/run01, сверить исходные записи с автоматически созданным report.md и обновить статус. Эксперимент не завершён.
