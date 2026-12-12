@@ -2,7 +2,7 @@
 
 ## Capability split
 
-The starter uses only Python 3.10+ and its standard library. Run its tests and `python scripts/preflight.py` first. The research runtime requires a compatible NVIDIA GPU, CUDA-enabled PyTorch, bitsandbytes with both INT8 and NF4 support, and sufficient RAM/disk/VRAM. A CUDA visibility probe alone does not establish quantized kernel compatibility.
+The original starter checks use Python 3.10+ and its standard library. See README.md for the implemented workflow and dependency versions. Run its tests and `python scripts/preflight.py` first. The research runtime requires a compatible NVIDIA GPU, CUDA-enabled PyTorch, bitsandbytes with both INT8 and NF4 support, and sufficient RAM/disk/VRAM. A CUDA visibility probe alone does not establish quantized kernel compatibility.
 
 Current Cloud documentation lists CPU/RAM/disk resources but does not promise a GPU. Do not install gigabytes of CUDA wheels or model weights into a constrained CPU-only VM just to prove a known blocker. On CPU, implement and test the pure evaluation/aggregation logic with small fixtures; leave real VRAM measurement to a GPU runtime.
 

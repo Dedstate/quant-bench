@@ -1,36 +1,48 @@
-# LLM quantization research — Codex starter
+# Квантование Qwen2.5-1.5B
 
-Стартовый репозиторий для исследования FP16/BF16, LLM.int8() и NF4. Он содержит подготовленный контекст и диагностические инструменты, **не готовую реализацию эксперимента**.
+Сравнение FP16, LLM.int8() и NF4 на полном WikiText-2 test. [Состояние и блокеры](STATUS.md) · [методика и черновик отчёта](REPORT.md) · [критерии](GOALS.md) · [источники](docs/sources.md).
 
-## Запуск в Codex Cloud
+## Один запуск на GPU
 
-1. Распакуйте архив, создайте Git-репозиторий и отправьте его в свой GitHub. Скрытая папка `.agents` должна попасть в коммит.
-2. Выберите этот репозиторий в Codex Cloud. Для текущего Cloud создайте/выберите окружение, при необходимости опубликуйте его. Для Legacy используйте его настройки окружения. См. [docs/environment.md](docs/environment.md).
-3. Передайте агенту этот промпт:
+Из корня этой версии репозитория в Bash на Linux x86_64 с Python 3.12, одной свободной NVIDIA T4 или новее, драйвером с поддержкой CUDA 12.6 и доступом к PyPI, download.pytorch.org и Hugging Face (включая загрузку файлов). Пример для новой виртуальной среды. Веса и корпус сохраняются в стандартном пользовательском кэше Hugging Face. Публичные ресурсы не требуют токена.
 
-   > В выбранном Git-репозитории прочитай корневой AGENTS.md и GOALS.md. Реализуй и проверь исследование по критериям GOALS.md, используя релевантные skills и актуальное состояние STATUS.md. При недоступности нативного каталога skills используй их файлы по маршрутам AGENTS.md. Доведи доступную часть до проверяемого результата; явно зафиксируй блокеры и точный способ воспроизведения оставшейся части.
+```bash
+set -e
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cu126
+python -m pip install -r requirements-experiment.in
+python -m pip check
+export CUDA_VISIBLE_DEVICES=0
+python scripts/preflight.py --require-cuda
+python -m unittest discover -s tests -v
+python bench.py results/run01
+```
 
-Для нового сеанса достаточно указать задачу и репозиторий; для полной реализации или продолжения используйте промпт выше. Не копируйте весь harness в чат.
+Укажите новый каталог. Процесс фиксирует SHA модели (общий с токенизатором) и данных один раз. Сначала каждый режим проходит smoke на первых 768 токенах, затем полный тест. Каждый запуск получает отдельный процесс. При ошибке серия останавливается. Проверьте traceback и status в JSON соответствующего запуска, устраните причину и повторите серию в новом каталоге без выгрузки на CPU. При нехватке памяти используйте более вместительную GPU для всех режимов. Успех preflight сам по себе не проверяет ядра bitsandbytes.
 
-## Проверка стартовой среды
+Сохраните каталог целиком. В нём manifest.json и packages.txt, smoke-*.json и full-*.json с байтами, NLL, количеством целей, SHA-256 JSON-списка токенов и параметрами среды, report.md с таблицей, memory.png и ppl.png. Проверьте в полных JSON совпадение common, 196 проекций в каждом квантованном режиме (28 слоёв × 7), отсутствие ошибок. Перед сдачей проверьте интерпретацию и требования курса.
 
-Из корня репозитория (Python 3.10+):
+Повторная сборка отчёта по трём полным записям и отдельный повтор эксперимента на закреплённых ревизиях в той же среде:
 
-```sh
+```bash
+python report.py results/run01
+python bench.py results/run02 --replay results/run01/manifest.json
+```
+
+Для восстановления GPU-пакетов в чистой среде на том же оборудовании используйте `python -m pip install --extra-index-url https://download.pytorch.org/whl/cu126 -r results/run01/packages.txt` и проверьте `python -m pip check`. Сохраните тот же исходный код и драйвер. Повторный запуск заново записывает фактическое окружение.
+
+## Локальная проверка без GPU и без скачивания модели
+
+В отдельной среде Python 3.12 на Linux x86_64:
+
+```bash
+python3.12 -m venv venv
+source venv/bin/activate
+python -m pip install --extra-index-url https://download.pytorch.org/whl/cpu -r evidence/cpu.txt
+python -m pip check
 python -m unittest discover -s tests -v
 python scripts/preflight.py
 ```
 
-Диагностика не устанавливает пакеты, не скачивает веса и не требует GPU. Код возврата 0 означает выполнение диагностики, а не пригодность GPU. Для явной проверки доступности CUDA через PyTorch: `python scripts/preflight.py --require-cuda`.
-
-[docs/environment.md](docs/environment.md) описывает подготовку GPU runtime. `requirements-experiment.in` — список прямых зависимостей для будущего разрешения, не lock-файл; PyTorch выбирается отдельно под оборудование.
-
-## Источники контекста
-
-- [AGENTS.md](AGENTS.md) — маршрутизатор правил и skills.
-- [GOALS.md](GOALS.md) — исследовательский контракт.
-- [STATUS.md](STATUS.md) — текущее состояние и следующий шаг.
-- [docs/sources.md](docs/sources.md) — первичные источники.
-- [docs/verification.md](docs/verification.md) — проверка стартового harness.
-
-Не добавляйте веса моделей, кэши или токены доступа в Git. Малые JSON/CSV результатов и графики должны оставаться доступными для проверки отчёта.
+Тесты проверяют перекрытие и хвосты окон, каузальный сдвиг на маленькой случайной Qwen2, сумму NLL против FP64, конфигурации, сравнимость и сборку отчёта во временном каталоге. Без зависимостей доступны базовые проверки Python 3.10+, часть тестов пропускается. Для маршрутов skills см. [AGENTS.md](AGENTS.md), для исходной проверки каркаса — [docs/verification.md](docs/verification.md).
