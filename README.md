@@ -77,4 +77,4 @@ python src/bench.py data/runs/replay01 --replay data/raw/colab-iqkkvjv3/results/
 
 Правьте [рукопись](reports/paper/manuscript.typ) и оформление в `reports/paper/`. После изменений [пересоберите публикацию](reports/BUILD.md) и приложите обновлённые PDF и рисунки. [Проверка GitHub Actions](.github/workflows/publication.yml) повторяет сборку на CPU. Исходную серию в `data/raw/` сохраняйте неизменной.
 
-[Шрифты и лицензии OFL](reports/paper/fonts) · [Условия сторонних материалов](docs/third-party). Лицензия на собственные материалы проекта не указана.
+[Шрифты и лицензии OFL](reports/paper/fonts) · [Лицензии сторонних материалов](docs/third-party). Лицензия на собственные материалы проекта не указана.
