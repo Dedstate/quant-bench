@@ -1,0 +1,131 @@
+[
+  [
+    {
+      "text": "Dettmers T., Lewis M., Belkada Y., Zettlemoyer L. "
+    },
+    {
+      "text": "LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale",
+      "url": "https://arxiv.org/abs/2208.07339"
+    },
+    {
+      "text": ". 2022. arXiv:2208.07339. "
+    },
+    {
+      "text": "Описание метода разработчиками bitsandbytes",
+      "url": "https://github.com/bitsandbytes-foundation/bitsandbytes/blob/0.48.2/README.md"
+    },
+    {
+      "text": "."
+    }
+  ],
+  [
+    {
+      "text": "Dettmers T., Pagnoni A., Holtzman A., Zettlemoyer L. "
+    },
+    {
+      "text": "QLoRA: Efficient Finetuning of Quantized LLMs",
+      "url": "https://arxiv.org/abs/2305.14314"
+    },
+    {
+      "text": ". 2023. arXiv:2305.14314. "
+    },
+    {
+      "text": "Материалы авторов QLoRA",
+      "url": "https://github.com/artidoro/qlora"
+    },
+    {
+      "text": "."
+    }
+  ],
+  [
+    {
+      "text": "bitsandbytes 0.48.2. "
+    },
+    {
+      "text": "Операции квантования и таблица NF4",
+      "url": "https://github.com/bitsandbytes-foundation/bitsandbytes/blob/0.48.2/bitsandbytes/functional.py"
+    },
+    {
+      "text": ". Hugging Face Transformers 4.57.3. "
+    },
+    {
+      "text": "Параметры BitsAndBytesConfig",
+      "url": "https://github.com/huggingface/transformers/blob/v4.57.3/src/transformers/utils/quantization_config.py"
+    },
+    {
+      "text": "."
+    }
+  ],
+  [
+    {
+      "text": "Qwen Team. "
+    },
+    {
+      "text": "Qwen2.5-1.5B. Базовая модель и токенизатор",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B/tree/8faed761d45a263340a0528343f099c05c9a4323"
+    },
+    {
+      "text": "."
+    }
+  ],
+  [
+    {
+      "text": "Salesforce. "
+    },
+    {
+      "text": "WikiText. Версия корпуса, использованная в эксперименте",
+      "url": "https://huggingface.co/datasets/Salesforce/wikitext/tree/b08601e04326c79dfdd32d625aee71d232d685c3"
+    },
+    {
+      "text": "."
+    }
+  ],
+  [
+    {
+      "text": "PyTorch 2.8.0. "
+    },
+    {
+      "text": "Масштабированное скалярное внимание и точность промежуточных вычислений",
+      "url": "https://github.com/pytorch/pytorch/blob/v2.8.0/torch/nn/functional.py"
+    },
+    {
+      "text": "."
+    }
+  ],
+  [
+    {
+      "text": "Hugging Face Transformers. "
+    },
+    {
+      "text": "Perplexity of fixed-length models",
+      "url": "https://github.com/huggingface/transformers/blob/v4.57.3/docs/source/en/perplexity.md"
+    },
+    {
+      "text": ". Оценка перплексии методом скользящего окна."
+    }
+  ],
+  [
+    {
+      "text": "PyTorch 2.8.0. "
+    },
+    {
+      "text": "Счётчики памяти CUDA и сброс пиковых значений",
+      "url": "https://github.com/pytorch/pytorch/blob/v2.8.0/torch/cuda/memory.py"
+    },
+    {
+      "text": "."
+    }
+  ],
+  [
+    {
+      "text": "Hugging Face Transformers 4.57.3. "
+    },
+    {
+      "text": "Реализация Qwen2ForCausalLM",
+      "url": "https://github.com/huggingface/transformers/blob/v4.57.3/src/transformers/models/qwen2/modeling_qwen2.py"
+    },
+    {
+      "text": "."
+    }
+  ]
+]
