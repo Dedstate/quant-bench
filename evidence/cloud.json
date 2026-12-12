@@ -1,0 +1,23 @@
+{
+  "python": "3.12.14",
+  "platform": "Linux",
+  "architecture": "x86_64",
+  "disk_free_bytes": 63870234624,
+  "packages": {
+    "torch": null,
+    "transformers": null,
+    "accelerate": null,
+    "bitsandbytes": null,
+    "datasets": null,
+    "matplotlib": "3.10.8"
+  },
+  "nvidia_smi": {
+    "returncode": null,
+    "reason": "not found"
+  },
+  "torch_probe": {
+    "cuda_available": null,
+    "reason": "torch not installed"
+  },
+  "limitations": "CUDA visibility only; quantization kernels, network and model fit not tested."
+}
