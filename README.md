@@ -2,6 +2,8 @@
 
 Сравнение FP16, LLM.int8() и NF4 на полном WikiText-2 test. [Состояние и блокеры](STATUS.md) · [методика и шаблон отчёта](REPORT.md) · [критерии](GOALS.md) · [источники](docs/sources.md).
 
+[Итоговая публикация (PDF)](publication/QuantBench.pdf) · [Сборка и проверка](publication/BUILD.md)
+
 ## Результаты на Tesla T4
 
 [Отчёт и графики](results/colab-iqkkvjv3/results/report.md) · [Исходные артефакты и журналы](results/colab-iqkkvjv3) · [ZIP из Colab](results/colab-iqkkvjv3/quant-bench-iqkkvjv3-results.zip)
@@ -10,9 +12,9 @@
 
 ## Google Colab
 
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Dedstate/quant-bench/blob/work/quant-bench.ipynb)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Dedstate/quant-bench/blob/main/quant-bench.ipynb)
 
-1. Откройте блокнот по кнопке. Пока репозиторий приватный, разрешите Colab доступ к нему через GitHub или скачайте [quant-bench.ipynb](https://github.com/Dedstate/quant-bench/blob/work/quant-bench.ipynb) и загрузите файл через **Файл → Загрузить блокнот**. Внутри есть исходники проекта, учитывайте это при передаче файла.
+1. Откройте блокнот по кнопке. Пока репозиторий приватный, разрешите Colab доступ к нему через GitHub или скачайте [quant-bench.ipynb](https://github.com/Dedstate/quant-bench/blob/main/quant-bench.ipynb) и загрузите файл через **Файл → Загрузить блокнот**. Внутри есть исходники проекта, учитывайте это при передаче файла.
 2. Выберите **Среда выполнения → Сменить среду выполнения → GPU** (T4 или новее), затем **Выполнить все / Run all**. Оставьте вкладку открытой. Нужны доступ к GitHub либо встроенная копия, доступ к PyPI, PyTorch, Hugging Face и достаточно места для среды и весов. Каждый запуск создаёт новый каталог. Для повторного запуска лучше выбрать свежую виртуальную машину.
 3. Распакуйте скачанный ZIP. Если браузер заблокировал загрузку, скачайте файл из панели **Файлы** по пути в конце вывода. При `OK` в `status.txt` откройте `results/report.md` вместе с PNG. В `results/` также сохраняются все JSON и версии. При `FAILED` проверьте `error.txt`, `run.log` и частичные результаты. ZIP включает доступные на момент сбоя данные диагностики и тестов. При потере виртуальной машины или исчерпании диска экспорт не гарантирован.
 
