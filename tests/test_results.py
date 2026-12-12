@@ -5,10 +5,10 @@ import math
 from pathlib import Path
 import unittest
 
-from report import MODES, compare
+from src.report import MODES, compare
 
 ROOT = Path(__file__).resolve().parents[1]
-RUN = ROOT / "results" / "colab-iqkkvjv3" / "results"
+RUN = ROOT / "data" / "raw" / "colab-iqkkvjv3" / "results"
 
 
 def number(value, digits=2):

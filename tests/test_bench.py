@@ -6,8 +6,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from bench import MODES, PROTOCOL, configuration, evaluate, windows
-from report import compare, generate
+from src.bench import MODES, PROTOCOL, configuration, evaluate, windows
+from src.report import compare, generate
 
 
 def fixtures():
@@ -164,7 +164,7 @@ class BenchTests(unittest.TestCase):
         import torch
         from transformers import Qwen2Config, Qwen2ForCausalLM
 
-        from bench import probe_eager
+        from src.bench import probe_eager
 
         torch.set_num_threads(1)
         torch.manual_seed(7)
@@ -233,7 +233,7 @@ class BenchTests(unittest.TestCase):
         )
         json.dumps(record, allow_nan=False)
         with (
-            patch("bench.windows", return_value=[(0, 1, 512)]),
+            patch("src.bench.windows", return_value=[(0, 1, 512)]),
             self.assertRaisesRegex(ValueError, "coverage scored=511 expected=512"),
         ):
             evaluate(BadModel(), ids)

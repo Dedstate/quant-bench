@@ -3,7 +3,10 @@ import math
 import sys
 from pathlib import Path
 
-from bench import MODES, PROTOCOL
+if __package__:
+    from .bench import MODES, PROTOCOL
+else:
+    from bench import MODES, PROTOCOL
 
 
 def compare(records):
@@ -116,7 +119,7 @@ def generate(root):
         quality = "хуже" if delta > 0 else "лучше" if delta < 0 else "так же"
         section += f"{mode} относительно FP16 даёт экономию при загрузке {load:.3f} %, на пике {peak:.3f} %. Модель предсказывает текст {quality} (ΔPPL {percent:+.4f} %).\n\n"
     section += "Отрицательная экономия означает рост потребления. Различие между экономией при загрузке и на пике отражает вклад рабочей памяти при оценке. Статистическая значимость различий не проверялась.\n\n"
-    template = Path(__file__).parent / "docs" / "run-report.md.in"
+    template = Path(__file__).parent / "run-report.md.in"
     report = template.read_text().replace("<!-- results -->", section)
     (root / "report.md").write_text(report)
 

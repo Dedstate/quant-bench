@@ -1,12 +1,12 @@
 # Повтор эксперимента на GPU
 
-Команды выполняются из корня репозитория. Для повтора с закреплёнными ревизиями модели и корпуса используйте `python bench.py results/replay01 --replay results/colab-iqkkvjv3/results/manifest.json` в подготовленной GPU-среде. Сравните конфигурацию и версии с архивом. Новый запуск сохраняйте отдельно.
+Команды выполняются из корня репозитория. Для повтора с закреплёнными ревизиями модели и корпуса используйте `python src/bench.py data/runs/replay01 --replay data/raw/colab-iqkkvjv3/results/manifest.json` в подготовленной GPU-среде. Сравните конфигурацию и версии с архивом. Новый запуск сохраняйте отдельно.
 
 ## Google Colab
 
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Dedstate/quant-bench/blob/main/quant-bench.ipynb)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Dedstate/quant-bench/blob/main/notebooks/quant-bench.ipynb)
 
-1. Откройте блокнот по кнопке. Пока репозиторий приватный, разрешите Colab доступ к нему через GitHub или скачайте [quant-bench.ipynb](https://github.com/Dedstate/quant-bench/blob/main/quant-bench.ipynb) и загрузите файл через **Файл → Загрузить блокнот**. Внутри есть исходники проекта, учитывайте это при передаче файла.
+1. Откройте блокнот по кнопке. Если репозиторий приватный, разрешите Colab доступ к нему через GitHub или скачайте [quant-bench.ipynb](https://github.com/Dedstate/quant-bench/blob/main/notebooks/quant-bench.ipynb) и загрузите файл через **Файл → Загрузить блокнот**. Внутри есть исходники проекта, учитывайте это при передаче файла.
 2. Выберите **Среда выполнения → Сменить среду выполнения → GPU** (T4 или новее), затем **Выполнить все / Run all**. Оставьте вкладку открытой. Нужны доступ к GitHub либо встроенная копия, доступ к PyPI, PyTorch, Hugging Face и достаточно места для среды и весов. Каждый запуск создаёт новый каталог. Для повторного запуска лучше выбрать свежую виртуальную машину.
 3. Распакуйте скачанный ZIP. Если браузер заблокировал загрузку, скачайте файл из панели **Файлы** по пути в конце вывода. При `OK` в `status.txt` откройте `results/report.md` вместе с PNG. В `results/` также сохраняются все JSON и версии. При `FAILED` проверьте `error.txt`, `run.log` и частичные результаты. ZIP включает доступные на момент сбоя данные диагностики и тестов. При потере виртуальной машины или исчерпании диска экспорт не гарантирован.
 
@@ -25,12 +25,12 @@ set -e
 python3.12 -m venv .venv-gpu
 source .venv-gpu/bin/activate
 python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cu126
-python -m pip install -r requirements-experiment.in
+python -m pip install -r requirements/experiment.in
 python -m pip check
 export CUDA_VISIBLE_DEVICES=0
 python scripts/preflight.py --require-cuda
 python -m unittest discover -s tests -v
-python bench.py results/run01
+python src/bench.py data/runs/run01
 ```
 
 Укажите новый каталог. Процесс фиксирует SHA модели (общий с токенизатором) и данных один раз. Сначала каждый режим проходит smoke на первых 768 токенах, затем полный тест. Каждый запуск получает отдельный процесс. При ошибке серия останавливается. Проверьте traceback и status в JSON соответствующего запуска, устраните причину и повторите серию в новом каталоге без выгрузки на CPU. При нехватке памяти используйте более вместительную GPU для всех режимов. Успех preflight сам по себе не проверяет ядра bitsandbytes.
@@ -40,8 +40,8 @@ python bench.py results/run01
 Повторная сборка отчёта по трём полным записям и отдельный повтор эксперимента на закреплённых ревизиях в той же среде:
 
 ```bash
-python report.py results/run01
-python bench.py results/run02 --replay results/run01/manifest.json
+python src/report.py data/runs/run01
+python src/bench.py data/runs/run02 --replay data/runs/run01/manifest.json
 ```
 
-Для восстановления GPU-пакетов в чистой среде на том же оборудовании используйте `python -m pip install --extra-index-url https://download.pytorch.org/whl/cu126 -r results/run01/packages.txt` и проверьте `python -m pip check`. Сохраните тот же исходный код и драйвер. Повторный запуск заново записывает фактическое окружение.
+Для восстановления GPU-пакетов в чистой среде на том же оборудовании используйте `python -m pip install --extra-index-url https://download.pytorch.org/whl/cu126 -r data/runs/run01/packages.txt` и проверьте `python -m pip check`. Сохраните тот же исходный код и драйвер. Повторный запуск заново записывает фактическое окружение.

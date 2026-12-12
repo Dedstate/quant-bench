@@ -18,5 +18,6 @@ checkpoints/
 *.bin
 *.gguf
 
-/publication/metrics.json
+/reports/paper/metrics.json
+/data/runs/
 .venv-gpu/

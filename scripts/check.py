@@ -4,7 +4,7 @@ import json
 
 import pymupdf as pdf
 
-from build import HERE, artifacts, require, sha, validate, windows
+from build import PAPER, REPORTS, artifacts, require, sha, validate, windows
 
 
 def inspect_pdf(path):
@@ -38,14 +38,14 @@ def contains(text, *values):
 def check():
     expected = validate()
     require(
-        json.loads((HERE / "metrics.json").read_text()) == expected,
+        json.loads((PAPER / "metrics.json").read_text()) == expected,
         "Stale publication data",
     )
     for path, output in artifacts():
         require(path.read_bytes() == output, f"Stale artifact: {path}")
 
-    paper = inspect_pdf(HERE / "QuantBench.pdf")
-    chart = inspect_pdf(HERE / "figures/quantbench.pdf")
+    paper = inspect_pdf(REPORTS / "QuantBench.pdf")
+    chart = inspect_pdf(REPORTS / "figures/quantbench.pdf")
     common = expected["common"]
     n = common["tokens"]
     intervals = list(windows(n))
@@ -68,8 +68,8 @@ def check():
         contains(
             chart, row["mode"], round(row["load"]), round(row["peak"]), row["signed"]
         )
-    refs = json.loads((HERE / "references.json").read_text())
-    with pdf.open(HERE / "QuantBench.pdf") as doc:
+    refs = json.loads((PAPER / "references.json").read_text())
+    with pdf.open(REPORTS / "QuantBench.pdf") as doc:
         urls = {link.get("uri") for page in doc for link in page.get_links()}
     for ref in refs:
         for item in ref:
@@ -78,7 +78,7 @@ def check():
     print(
         f"Verified {n - 1} targets per mode, archive, tables, figure, references and rebuild"
     )
-    print(sha(HERE / "QuantBench.pdf"), "QuantBench.pdf")
+    print(sha(REPORTS / "QuantBench.pdf"), "QuantBench.pdf")
 
 
 if __name__ == "__main__":
