@@ -116,14 +116,8 @@ def generate(root):
         quality = "хуже" if delta > 0 else "лучше" if delta < 0 else "так же"
         section += f"{mode} относительно FP16 даёт экономию при загрузке {load:.3f} %, на пике {peak:.3f} %. Модель предсказывает текст {quality} (ΔPPL {percent:+.4f} %).\n\n"
     section += "Отрицательная экономия означает рост потребления. Различие между экономией при загрузке и на пике отражает вклад рабочей памяти при оценке. Статистическая значимость различий не проверялась.\n\n"
-    template = Path(__file__).with_name("REPORT.md").read_text()
-    header, methods, rest = template.split("<!-- pending -->")
-    report = (
-        header
-        + methods.split("<!-- end -->")[1]
-        + section
-        + rest.split("<!-- end -->")[1]
-    )
+    template = Path(__file__).parent / "docs" / "run-report.md.in"
+    report = template.read_text().replace("<!-- results -->", section)
     (root / "report.md").write_text(report)
 
 

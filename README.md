@@ -1,70 +1,53 @@
-# Квантование Qwen2.5-1.5B
+# QuantBench · Квантование Qwen2.5-1.5B
 
-Сравнение FP16, LLM.int8() и NF4 на полном WikiText-2 test. [Состояние и блокеры](STATUS.md) · [методика и шаблон отчёта](REPORT.md) · [критерии](GOALS.md) · [источники](docs/sources.md).
+Какую долю памяти экономят LLM.int8() и NF4 при инференсе и как при этом меняется предсказание следующего токена? Мы сравнили три представления одной базовой модели без дообучения на NVIDIA Tesla T4.
 
-[Итоговая публикация (PDF)](publication/QuantBench.pdf) · [Сборка и проверка](publication/BUILD.md)
+[Читать исследование (PDF)](publication/QuantBench.pdf) · [Рукопись](publication/manuscript.typ) · [Измерения и журналы](results/colab-iqkkvjv3) · [Сборка и редактирование](publication/BUILD.md)
 
-## Результаты на Tesla T4
+**Статус** — версия для авторского утверждения текста и оформления. Финальный релиз не опубликован.
 
-[Отчёт и графики](results/colab-iqkkvjv3/results/report.md) · [Исходные артефакты и журналы](results/colab-iqkkvjv3) · [ZIP из Colab](results/colab-iqkkvjv3/quant-bench-iqkkvjv3-results.zip)
+![Память после загрузки и на пике, относительный рост перплексии и связь пика с перплексией](publication/figures/quantbench.png)
 
-На полном WikiText-2 test (299 077 целей) PPL составила 9,8550 для FP16, 9,9185 для INT8 и 10,5320 для NF4. Относительно FP16 пиковая выделенная память PyTorch снизилась на 33,32 % для INT8 и на 48,33 % для NF4. Подробности проверки приведены в [STATUS.md](STATUS.md).
+[Векторный рисунок](publication/figures/quantbench.svg) · [PDF рисунка](publication/figures/quantbench.pdf)
 
-## Google Colab
+## Результаты
 
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Dedstate/quant-bench/blob/main/quant-bench.ipynb)
+На полном тестовом разделе WikiText-2 каждый режим предсказал 299 077 токенов. Переход от INT8 к NF4 сэкономил ещё 554,09 МиБ на пике при росте перплексии на 6,19 % относительно INT8.
 
-1. Откройте блокнот по кнопке. Пока репозиторий приватный, разрешите Colab доступ к нему через GitHub или скачайте [quant-bench.ipynb](https://github.com/Dedstate/quant-bench/blob/main/quant-bench.ipynb) и загрузите файл через **Файл → Загрузить блокнот**. Внутри есть исходники проекта, учитывайте это при передаче файла.
-2. Выберите **Среда выполнения → Сменить среду выполнения → GPU** (T4 или новее), затем **Выполнить все / Run all**. Оставьте вкладку открытой. Нужны доступ к GitHub либо встроенная копия, доступ к PyPI, PyTorch, Hugging Face и достаточно места для среды и весов. Каждый запуск создаёт новый каталог. Для повторного запуска лучше выбрать свежую виртуальную машину.
-3. Распакуйте скачанный ZIP. Если браузер заблокировал загрузку, скачайте файл из панели **Файлы** по пути в конце вывода. При `OK` в `status.txt` откройте `results/report.md` вместе с PNG. В `results/` также сохраняются все JSON и версии. При `FAILED` проверьте `error.txt`, `run.log` и частичные результаты. ZIP включает доступные на момент сбоя данные диагностики и тестов. При потере виртуальной машины или исчерпании диска экспорт не гарантирован.
+| Режим | После загрузки, МиБ | Пик, МиБ | Экономия на пике | PPL ↓ | Изменение PPL |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| FP16 | 2 944,40 | 3 693,25 | — | 9,8550 | — |
+| INT8 | 1 712,61 | 2 462,52 | 33,32 % | 9,9185 | +0,64 % |
+| NF4 | 1 159,59 | 1 908,44 | 48,33 % | 10,5320 | +6,87 % |
 
-Блокнот загружает код эксперимента из коммита, указанного в переменной SHA, и сверяет HEAD. Если Git недоступен, извлекает встроенный git archive с проверкой SHA-256 и идентификатора коммита. Способ получения и SHA записываются в `source.txt`. Токен вводить не нужно.
+В таблице база сравнения — FP16. Измерена память тензоров PyTorch. Резерв аллокатора и прочие расходы GPU в неё не входят. Меньшая PPL означает более точное предсказание на этом корпусе. Выводы ограничены моделью, токенизацией и протоколом данной серии.
 
-Отдельная среда uv с Python 3.12 сохраняет пакеты ядра Colab. По версии CUDA, поддерживаемой драйвером, выбирается PyTorch 2.8.0 cu126 или cu128 (для Blackwell нужен cu128). После preflight и тестов запускается `bench.py`, который сам вызывает `report.py`. После сбоя на T4 все режимы используют математический SDPA с промежуточными вычислениями внимания в FP32. Веса базовой модели остаются FP16. Сравнивать пики с прежним eager нельзя.
+## Воспроизведение без GPU
 
-В results/smoke-FP16.json поле warmup содержит результат для 511 целей. После фиксации пика отдельно выполняется eager_probe на том же окне с теми же весами. Ошибка numerical_error внутри eager_probe относится только к старому способу расчёта. Если нечисловое значение возникнет в основном проходе, запуск остановится. Поле numerical_error укажет этап, окно [start, stop), количество NaN и Inf в оцениваемых логитах и первый модуль с неконечным выходом при повторе окна, если его удастся локализовать. Покрытие проверяется отдельно. Предупреждение токенизатора о длине общего потока не требует усечения корпуса.
+Для Linux x86-64 с Python 3.12 и uv из корня репозитория выполните
 
-## Один запуск на GPU
-
-Из корня этой версии репозитория в Bash на Linux x86_64 с Python 3.12, одной свободной NVIDIA T4 или новее, драйвером с поддержкой CUDA 12.6 и доступом к PyPI, download.pytorch.org и Hugging Face (включая загрузку файлов). Пример для новой виртуальной среды. Веса и корпус сохраняются в стандартном пользовательском кэше Hugging Face. Публичные ресурсы не требуют токена.
-
-```bash
-set -e
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cu126
-python -m pip install -r requirements-experiment.in
-python -m pip check
-export CUDA_VISIBLE_DEVICES=0
-python scripts/preflight.py --require-cuda
-python -m unittest discover -s tests -v
-python bench.py results/run01
+```sh
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -r publication/requirements.txt
+.venv/bin/python publication/build.py
+.venv/bin/python publication/check.py
 ```
 
-Укажите новый каталог. Процесс фиксирует SHA модели (общий с токенизатором) и данных один раз. Сначала каждый режим проходит smoke на первых 768 токенах, затем полный тест. Каждый запуск получает отдельный процесс. При ошибке серия останавливается. Проверьте traceback и status в JSON соответствующего запуска, устраните причину и повторите серию в новом каталоге без выгрузки на CPU. При нехватке памяти используйте более вместительную GPU для всех режимов. Успех preflight сам по себе не проверяет ядра bitsandbytes.
+Сборка не скачивает модель. Она сверяет [архив Colab](results/colab-iqkkvjv3/quant-bench-iqkkvjv3-results.zip) и распакованные файлы, затем пересчитывает таблицы и рисунок по трём полным проходам. Короткие запуски служат для диагностики. [Отчёт запуска](results/colab-iqkkvjv3/results/report.md) сохранён как часть эксперимента.
 
-Сохраните каталог целиком. В нём manifest.json и packages.txt, smoke-*.json и full-*.json с байтами, NLL, количеством целей, SHA-256 JSON-списка токенов и параметрами среды, report.md с таблицей, memory.png и ppl.png. Проверьте в полных JSON совпадение common, 196 проекций в каждом квантованном режиме (28 слоёв × 7), отсутствие ошибок. Перед сдачей проверьте интерпретацию и требования курса.
+Для полного набора CPU-тестов в той же среде дополнительно выполните
 
-Повторная сборка отчёта по трём полным записям и отдельный повтор эксперимента на закреплённых ревизиях в той же среде:
-
-```bash
-python report.py results/run01
-python bench.py results/run02 --replay results/run01/manifest.json
+```sh
+uv pip install --python .venv/bin/python --no-deps torch==2.8.0+cpu --index-url https://download.pytorch.org/whl/cpu
+uv pip install --python .venv/bin/python -r tests/requirements.txt -r requirements-experiment.in
+uv pip check --python .venv/bin/python
+.venv/bin/python -m unittest discover -s tests -v
 ```
 
-Для восстановления GPU-пакетов в чистой среде на том же оборудовании используйте `python -m pip install --extra-index-url https://download.pytorch.org/whl/cu126 -r results/run01/packages.txt` и проверьте `python -m pip check`. Сохраните тот же исходный код и драйвер. Повторный запуск заново записывает фактическое окружение.
+## Повтор измерений
 
-## Локальная проверка без GPU и без скачивания модели
+[Инструкция для GPU](docs/experiment.md) · [Блокнот Colab](quant-bench.ipynb) · [Манифест серии](results/colab-iqkkvjv3/results/manifest.json) · [Источники](docs/sources.md)
 
-В отдельной среде Python 3.12 на Linux x86_64:
+[bench.py](bench.py) проводит измерения. [report.py](report.py) проверяет сопоставимость проходов и создаёт отчёт запуска. Для повторов используйте отдельный каталог. Блокнот закрепляет [исходную ревизию эксперимента](https://github.com/Dedstate/quant-bench/commit/4188499d0db1eaf42d6ff6ea4af8356ab00abd63).
 
-```bash
-python3.12 -m venv venv
-source venv/bin/activate
-python -m pip install --extra-index-url https://download.pytorch.org/whl/cpu -r evidence/cpu.txt
-python -m pip check
-python -m unittest discover -s tests -v
-python scripts/preflight.py
-```
-
-Тесты проверяют перекрытие и хвосты окон, каузальный сдвиг на маленькой случайной Qwen2, сумму NLL против FP64, конфигурации, сравнимость и сборку отчёта во временном каталоге. Без зависимостей доступны базовые проверки Python 3.10+, часть тестов пропускается. Для маршрутов skills см. [AGENTS.md](AGENTS.md), для исходной проверки каркаса — [docs/verification.md](docs/verification.md).
+[Шрифты и лицензии OFL](publication/fonts) · [Условия сторонних материалов](docs/third-party). Лицензия на собственные материалы проекта не указана.

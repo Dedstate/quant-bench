@@ -1,7 +1,5 @@
-#let data = json("metrics.json")
-#let ink = rgb("181b20")
-#let blue = rgb("245b91")
-#let rule = rgb("d1d5db")
+#import "palette.typ": *
+#import "data.typ": data
 #let colors = (rgb("94a3b8"),rgb("3973ac"),rgb("238b82"))
 #let mark(i) = if i == 0 {circle(radius: 3.6pt,fill: colors.at(i),stroke: .45pt+ink)} else {
   let m = square(size: 6.7pt, fill: colors.at(i),stroke: .45pt+ink)

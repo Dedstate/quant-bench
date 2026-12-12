@@ -17,3 +17,6 @@ checkpoints/
 *.pth
 *.bin
 *.gguf
+
+/publication/metrics.json
+.venv-gpu/
