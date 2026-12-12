@@ -24,7 +24,7 @@ Use [docs/sources.md](docs/sources.md) for primary references and [docs/environm
 
 - Use `research-evidence` to validate actual full-run records before final Results; use the upstream writing/review skills for the Russian manuscript. GOALS.md and supplied course requirements define scope; do not expand the frozen experiment or invent novelty to satisfy generic publication guidance.
 - Invoke `humanizer-ru` only for requested manuscript copyediting, in its `academic` genre; findings are editorial suggestions, not authorship or quality scores. Preserve terminology, equations, citations, measured values and scientific qualifications; revalidate after edits. Do not use it to conceal AI assistance.
-- Keep content review separate from typesetting; the user's approved publication design and Typst take precedence over generic LaTeX/style defaults. No manuscript creation during a harness-only task. See [upstream pins](docs/third-party/writing-skills.json).
+- Keep content review separate from typesetting; for publication typesetting and scientific figure design, follow [Publication Design Specification](docs/publication-design.md). It and Typst take precedence over generic upstream formatting preferences, subject to supplied institutional requirements. No manuscript creation during a harness-only task. See [upstream pins](docs/third-party/writing-skills.json).
 
 ## Working agreements
 
