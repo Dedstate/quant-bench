@@ -1,38 +1,41 @@
-# QuantBench · Квантование Qwen2.5-1.5B
+# QuantBench
 
-Насколько квантование LLM.int8() и NF4 снижает потребление видеопамяти и как влияет на качество предсказания следующего токена? Мы сравнили одну предобученную модель в трёх режимах: FP16, INT8 и NF4. Эксперимент проводился на NVIDIA Tesla T4 без дообучения.
+A reproducible study of the memory–quality trade-off in weight quantization for Qwen2.5-1.5B. We compare FP16, LLM.int8(), and NF4 on a single NVIDIA Tesla T4, without training or fine-tuning.
 
-[Читать исследование (PDF)](reports/QuantBench.pdf) · [Рукопись](reports/paper/manuscript.typ) · [Измерения и журналы](data/raw/colab-iqkkvjv3) · [Сборка и редактирование](reports/BUILD.md)
+[Read the paper (Russian, PDF)](reports/QuantBench.pdf) · [Manuscript](reports/paper/manuscript.typ) · [Raw results](data/raw/colab-iqkkvjv3) · [Russian README](README.ru.md)
 
-![Потребление видеопамяти после загрузки и на пике, изменение перплексии и сравнение памяти с перплексией](reports/figures/quantbench.png)
+![GPU memory after loading and at peak, perplexity changes, and the memory–perplexity trade-off](reports/figures/quantbench.png)
 
-Графики: [SVG](reports/figures/quantbench.svg) · [PDF](reports/figures/quantbench.pdf)
+[SVG figure](reports/figures/quantbench.svg) · [PDF figure](reports/figures/quantbench.pdf)
 
-## Требования
+## Results
 
-Для сборки отчёта на CPU нужны Python 3.12 и два пакета фиксированных версий. В Linux x86-64 выполните следующие команды с помощью `uv` из корня репозитория:
+All three configurations evaluate 299,077 target tokens from the complete WikiText-2 test split.
+
+| Precision | Memory after loading (MiB) | Peak (MiB) | Peak memory saved | Perplexity ↓ | Change in perplexity |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| FP16 | 2,944.40 | 3,693.25 | — | 9.8550 | — |
+| INT8 | 1,712.61 | 2,462.52 | 33.32% | 9.9185 | +0.64% |
+| NF4 | 1,159.59 | 1,908.44 | 48.33% | 10.5320 | +6.87% |
+
+Relative changes use FP16 as the baseline. Moving from INT8 to NF4 saved a further 554.09 MiB at peak, with a 6.19% increase in perplexity relative to INT8.
+
+Memory refers to GPU memory allocated to PyTorch tensors, not total device memory or unused reserved memory. Lower perplexity indicates a higher geometric mean probability assigned to the correct tokens. The results apply to the model, dataset, and experimental conditions used here; they are not a general claim about quantization quality.
+
+## Reproduce the report on CPU
+
+The report can be rebuilt without downloading the model or using a GPU. On Linux x86-64, use Python 3.12 and [uv](https://docs.astral.sh/uv/):
 
 ```sh
 uv venv --python 3.12 .venv
 uv pip install --python .venv/bin/python -r requirements/publication.txt
-```
-
-## Обучение
-
-Обучение и дообучение не проводились. Квантование весов в режимах INT8 и NF4 выполнялось при загрузке модели.
-
-## Проведение эксперимента
-
-### Сборка отчёта без GPU
-
-```sh
 .venv/bin/python scripts/build.py
 .venv/bin/python scripts/check.py
 ```
 
-Для сборки не нужно скачивать модель. Скрипт сверяет [архив Colab](data/raw/colab-iqkkvjv3/quant-bench-iqkkvjv3-results.zip) с распакованными файлами, затем заново формирует таблицы и графики по результатам трёх полных запусков. Короткие запуски используются для предварительной проверки модели. [Технический отчёт](data/raw/colab-iqkkvjv3/results/report.md) сохранён вместе с исходными результатами эксперимента.
+The build checks the [original Colab archive](data/raw/colab-iqkkvjv3/quant-bench-iqkkvjv3-results.zip) against its extracted files and regenerates tables and figures from three complete runs. Short runs are preliminary checks.
 
-Чтобы выполнить все тесты на CPU, запустите в том же окружении следующие команды:
+To run the CPU test suite:
 
 ```sh
 uv pip install --python .venv/bin/python --no-deps torch==2.8.0+cpu --index-url https://download.pytorch.org/whl/cpu
@@ -41,42 +44,34 @@ uv pip check --python .venv/bin/python
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-### Повтор измерений на GPU
+## Repeat the GPU experiment
 
-[Инструкция для GPU](docs/experiment.md) · [Блокнот Colab](notebooks/quant-bench.ipynb) · [Конфигурация эксперимента](data/raw/colab-iqkkvjv3/results/manifest.json) · [Источники](docs/sources.md)
+[GPU setup](docs/experiment.md) · [Colab notebook](notebooks/quant-bench.ipynb) · [Experiment manifest](data/raw/colab-iqkkvjv3/results/manifest.json) · [Sources](docs/sources.md)
 
-[bench.py](src/bench.py) проводит измерения. [report.py](src/report.py) проверяет, что измерения проведены в одинаковых условиях, и формирует отчёт. Сохраняйте результаты каждого нового эксперимента в отдельном каталоге. Блокнот использует [ту же версию кода, на которой проводился исходный эксперимент](https://github.com/Dedstate/quant-bench/commit/4188499d0db1eaf42d6ff6ea4af8356ab00abd63).
-
-Для повторного запуска настройте отдельное Python-окружение по инструкции выше. Чтобы повторить эксперимент с теми же версиями модели и датасета, выполните:
+Set up a separate environment using the GPU guide. Replay the pinned experiment configuration:
 
 ```sh
 python src/bench.py data/runs/replay01 --replay data/raw/colab-iqkkvjv3/results/manifest.json
 ```
 
-## Используемая модель
+[bench.py](src/bench.py) runs the measurements; [report.py](src/report.py) checks comparability and generates a report. The notebook uses the [original experiment code revision](https://github.com/Dedstate/quant-bench/commit/4188499d0db1eaf42d6ff6ea4af8356ab00abd63).
 
-Во всех трёх режимах используется модель [Qwen/Qwen2.5-1.5B](https://huggingface.co/Qwen/Qwen2.5-1.5B/tree/8faed761d45a263340a0528343f099c05c9a4323) и её токенизатор. При повторе измерений код загружает их и [WikiText](https://huggingface.co/datasets/Salesforce/wikitext/tree/b08601e04326c79dfdd32d625aee71d232d685c3) из Hugging Face.
+All configurations use the same [Qwen2.5-1.5B revision](https://huggingface.co/Qwen/Qwen2.5-1.5B/tree/8faed761d45a263340a0528343f099c05c9a4323), tokenizer, and [WikiText revision](https://huggingface.co/datasets/Salesforce/wikitext/tree/b08601e04326c79dfdd32d625aee71d232d685c3). INT8 and NF4 weight quantization take place at model load time.
 
-## Результаты
+## Repository
 
-### WikiText-2 · тестовая выборка · NVIDIA Tesla T4
+| Path | Contents |
+| --- | --- |
+| [src/](src/) | Benchmark and report generation |
+| [data/raw/](data/raw/) | Original measurements and logs |
+| [notebooks/](notebooks/) | Experiment notebook |
+| [reports/](reports/) | Paper, typesetting source, and figures |
+| [tests/](tests/) | Automated checks |
 
-В каждом режиме модель оценивалась на 299 077 целевых токенах полной тестовой выборки WikiText-2. Переход от INT8 к NF4 сэкономил ещё 554,09 МиБ на пике при росте перплексии на 6,19 % относительно INT8.
+Keep the original results in `data/raw/` unchanged and write new runs to separate directories. To edit the paper or its layout, follow the [report build guide](reports/BUILD.md). The [publication workflow](.github/workflows/publication.yml) checks the CPU build.
 
-| Режим | После загрузки, МиБ | Пик, МиБ | Экономия на пике | PPL ↓ | Изменение PPL |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| FP16 | 2 944,40 | 3 693,25 | — | 9,8550 | — |
-| INT8 | 1 712,61 | 2 462,52 | 33,32 % | 9,9185 | +0,64 % |
-| NF4 | 1 159,59 | 1 908,44 | 48,33 % | 10,5320 | +6,87 % |
+## License
 
-Все относительные изменения в таблице рассчитаны по сравнению с FP16. Измерялся объём видеопамяти, выделенной под тензоры PyTorch. Зарезервированная, но не занятая тензорами память и другие расходы видеопамяти не учитывались. Чем ниже перплексия (PPL), тем выше геометрическое среднее вероятностей правильных токенов. Полученные результаты относятся к выбранной модели, датасету и условиям эксперимента.
+The code is available under the [MIT License](LICENSE). This license does not cover the research text, reports, figures, experimental data, models, datasets, or third-party material. Third-party components retain their original licenses.
 
-## Внесение изменений
-
-Исходники [отчёта](reports/paper/manuscript.typ) и его оформления находятся в `reports/paper/`. После изменений [пересоберите отчёт](reports/BUILD.md) и сохраните обновлённый PDF и графики. [GitHub Actions](.github/workflows/publication.yml) автоматически проверяет сборку на CPU. Не изменяйте исходные результаты эксперимента в `data/raw/`.
-
-## Лицензия
-
-Код QuantBench распространяется по [лицензии MIT](LICENSE). Лицензия MIT не распространяется на текст исследования, опубликованные отчёты, рисунки, экспериментальные данные, модели, датасеты и сторонние материалы. Сторонние компоненты сохраняют исходные лицензии.
-
-[Шрифты и лицензии OFL](reports/paper/fonts) · [Лицензии сторонних материалов](docs/third-party).
+[Font licenses](reports/paper/fonts) · [Third-party notices](docs/third-party)
